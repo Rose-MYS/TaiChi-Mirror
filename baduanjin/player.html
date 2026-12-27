@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="跟着三维教练练习站式八段锦，双视角同步示范，中文口令，支持分式循环和变速。">
+<meta name="theme-color" content="#113e3b">
+<title>站式八段锦 · 太极镜</title>
+<style>
+:root{color-scheme:light;--ink:#113e3b;--muted:#486962;--line:#cadeda;--jade:#246d5f;--pale:#deeee8;--paper:#f0f7f5;--title:KaiTi,STKaiti,"Kaiti SC",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Microsoft Yahei","PingFang SC",sans-serif}
+main{width:min(94%,1540px);margin:auto;padding:clamp(16px,4vh,54px) 0}
+header,section,nav,.control,.cluster,.step,.start,.notice{display:flex;align-items:center}
+header{margin-bottom:clamp(12px,2.4vh,36px);gap:18px}
+.brand{font:700 30px/1 var(--title);letter-spacing:.11em;display:flex;align-items:center;gap:12px}
+header svg{width:34px;height:34px}
+hr{margin:0;height:24px;width:1px;border:none;background:#acc3bc}
+header strong{font-weight:500;letter-spacing:.08em}
+header small{margin-left:auto;color:var(--muted);letter-spacing:.05em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,23%,340px);align-items:start;gap:clamp(18px,2.7vw,42px)}
+aside{background:#fff;padding:10px 13px 14px;border-radius:11px;box-shadow:0 10px 40px #144c3910}
+nav{justify-content:space-between;padding:8px 12px 12px;color:var(--muted)}
+nav b{font:700 24px var(--title);color:var(--ink)}
+nav span{font-size:13px}
+button,input{font:inherit;cursor:pointer;color:inherit;accent-color:var(--jade)}
+button{padding:0;border:none;background:none}
+button:focus-visible,video:focus-visible,input:focus-visible{outline:3px solid #29816a;outline-offset:3px}
+.step{width:100%;gap:11px;text-align:left;border-radius:7px;height:clamp(44px,3.98vw,64px);font-size:clamp(14px,1.15vw,17px);padding:1px 12px 1px 3px}
+.step img{height:95%;aspect-ratio:1;object-fit:contain}
+time{color:var(--muted);font:14px Consolas,monospace;margin-left:auto}
+.step[aria-current=true]{color:#fff;background:var(--jade);font-weight:600}
+.step[aria-current=true] time{color:#e0f6ef}
+.step:not([aria-current=true]):hover,.control button:hover{background:var(--pale)}
+.screen{position:relative;overflow:hidden;border-radius:10px;background:#143d39;aspect-ratio:16/9;box-shadow:0 9px 30px #123b3814;container-type:inline-size}
+video{width:100%;height:100%;display:block}
+#cover{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding-left:6%;text-align:left;cursor:pointer}
+#cover h1{margin:.15em 0 .42em;font:700 7.7cqw/1.15 var(--title);letter-spacing:.03em}
+#cover small{margin-left:.4em;font-size:1.82cqw;letter-spacing:.16em;color:var(--muted)}
+.start{background:var(--ink);color:white;font-size:clamp(12px,2cqw,24px);gap:1cqw;border-radius:3em;padding:1cqw 2.4cqw}
+.start svg{width:1.05em;height:1.05em}
+#cover:hover .start{background:var(--jade)}
+.control{padding:16px 0;border-bottom:1px solid var(--line);justify-content:space-between;gap:14px;flex-wrap:wrap}
+.control button{background:white;padding:8px 12px;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;font-size:15px}
+.control button[aria-pressed=true]{background:var(--jade);border-color:var(--jade);color:#fff}
+.control svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cluster{gap:10px;font-size:14px}
+#speed{width:clamp(100px,11vw,196px);margin:0}
+output{font:16px Consolas,monospace;width:5ch}
+section{gap:16px;margin:18px 0 10px;flex-wrap:wrap}
+h2{font:700 clamp(22px,2vw,32px)/1.25 var(--title);margin:0}
+#hint{color:var(--muted);font-size:15px}
+.notice{font-size:14px;gap:10px;color:var(--muted);margin-top:10px}
+.notice::before{content:'';border-radius:50%;width:6px;height:6px;flex-shrink:0;background:var(--jade)}
+.extras{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:var(--muted)}
+.extras a{color:var(--jade);text-underline-offset:4px}
+#recover{position:absolute;inset:0;background:var(--ink);color:white;text-align:center;align-content:center;padding:22px}
+#recover input{max-width:100%}
+[hidden]{display:none!important}
+@media(max-width:1020px){
+.layout{grid-template-columns:1fr}
+#steps{display:grid;grid-template-columns:repeat(2,1fr);gap:3px 10px}
+.step{height:54px;font-size:16px}
+#speed{width:17vw}
+header small{font-size:12px}
+section{margin:13px 0;gap:7px 14px}
+}
+@media(max-width:610px){
+main{width:94%}header{gap:12px}.brand{font-size:24px;gap:7px}header small{display:none}header strong{font-size:14px}
+#steps{display:block}.step{height:51px}
+.control{padding:11px 0;gap:8px}
+.control .cluster{width:100%}.control button{padding:7px 12px}
+#speed{flex:1}.cluster:first-child button{justify-content:center;flex:1}
+section{display:block}
+h2{margin-bottom:6px}#hint,.notice{font-size:14px}
+#cover h1{font-size:8cqw}#cover small{font-size:2.55cqw}.start{padding:6px 11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 2a18 18 0 0 1 0 36a9 9 0 1 1 0-18a9 9 0 0 0 0-18" fill="currentColor"/><circle cx="20" cy="11" r="2.7" fill="currentColor"/><circle cx="20" cy="29" r="2.7" fill="#f0f7f5"/></svg>太极镜</div>
+<hr><strong>站式八段锦</strong><small>背面跟练　·　正侧面同步示范</small>
+</header>
+<div class="layout">
+<article>
+<div class="screen">
+<video id="film" preload="metadata" playsinline controls src="%%source%%" poster="%%cover%%" aria-label="站式八段锦完整教学视频"></video>
+<button id="cover"><small>中文口令　/　%%length%%</small><h1>站式八段锦</h1><span class="start"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8L3 15Z"/></svg>开始跟练</span></button>
+<div id="recover" hidden>视频暂时无法加载。请刷新重试，或选择配套的八段锦 MP4 文件。<p><input id="pick" type="file" accept="video/mp4" aria-label="选取教学视频"></p></div>
+</div>
+<div class="control">
+<div class="cluster">
+<button id="again"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8 M4 4v6h6"/></svg>重练本段</button>
+<button id="repeat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M16 2l4 4-4 4m4-4H7a4 4 0 0 0-4 4m5 12-4-4 4-4m-4 4h13a4 4 0 0 0 4-4"/></svg><span>单段循环</span></button>
+</div>
+<div class="cluster"><label for="speed">倍速</label><input type="range" id="speed" min=".5" max="1.5" step=".05" value="1"><output for="speed" id="rate">1.00×</output><button id="normal">原速</button></div>
+</div>
+<section><h2 id="now">练前准备</h2><span id="hint"></span></section>
+<div class="notice">左右以自己为准。自然呼吸，量力而行，出现不适请停止练习。</div>
+<div class="extras"><a href="%%source%%" download>下载教学视频</a><span>三维模拟示范，未经专业教练审定</span></div>
+</article>
+<aside><nav><b>分式练习</b><span>点选片段跟练</span></nav><div id="steps">%%links%%</div></aside>
+</div>
+</main>
+<script>
+const sections=%%sections%%,duration=%%duration%%
+const byId=id=>document.getElementById(id),film=byId('film'),speed=byId('speed'),toggle=byId('repeat'),cover=byId('cover'),steps=[...document.querySelectorAll('.step')]
+let current=-1,loop=false,loopIndex=0
+function show(i){
+  if(i===current)return
+  current=i
+  steps.forEach((el,j)=>el.setAttribute('aria-current',i===j?'true':'false'))
+  byId('now').textContent=sections[i].title
+  byId('hint').textContent=sections[i].focus
+}
+function segment(){return Math.max(0,sections.findLastIndex(s=>s.start<=film.currentTime+.001))}
+async function play(){
+  cover.hidden=true;film.controls=true
+  try{await film.play()}catch(e){if(film.error)byId('recover').hidden=false}
+}
+function select(i){
+  loopIndex=i;show(i)
+  film.currentTime=sections[i].start
+  play()
+}
+function sync(){
+  if(!film.seeking){
+    const end=sections[loopIndex+1]?.start??duration
+    if(loop&&!film.paused&&film.currentTime>=end-.024){select(loopIndex);return}
+    if(!loop)show(segment())
+  }
+}
+function tick(){
+  sync()
+  if(!film.paused)requestAnimationFrame(tick)
+}
+film.controls=false
+film.onplaying=()=>{cover.hidden=true;film.controls=true;requestAnimationFrame(tick)}
+film.ontimeupdate=sync
+film.onseeked=()=>{loopIndex=segment();show(loopIndex)}
+film.onended=()=>{if(loop)select(loopIndex)}
+film.onerror=()=>byId('recover').hidden=false
+if(film.error)film.onerror()
+byId('pick').onchange=e=>{
+  const f=e.target.files[0]
+  if(f){film.src=URL.createObjectURL(f);byId('recover').hidden=true;film.load();show(0);loopIndex=0;play()}
+}
+cover.onclick=play
+byId('again').onclick=()=>select(current)
+toggle.onclick=()=>{
+  loop=!loop;loopIndex=current
+  toggle.setAttribute('aria-pressed',String(loop))
+  toggle.querySelector('span').textContent=loop?'循环已开':'单段循环'
+}
+steps.forEach((el,i)=>el.onclick=()=>select(i))
+speed.oninput=()=>film.playbackRate=Number(speed.value)
+film.onratechange=()=>{
+  const rate=film.playbackRate
+  byId('rate').textContent=rate.toFixed(2)+'×'
+  speed.value=rate
+}
+byId('normal').onclick=()=>film.playbackRate=1
+show(0)
+</script>
+</body></html>

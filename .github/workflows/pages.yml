@@ -1,0 +1,52 @@
+name: Publish Baduanjin
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: taichi-mirror-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build practice page and captions
+        run: |
+          mkdir output course
+          cp site/chapter-art-v2.json course/
+          python3 -B -X utf8 baduanjin/lesson.py course
+          node baduanjin/player.mjs course output/index.html baduanjin-v1.mp4
+          cp course/lesson.srt output/baduanjin.srt
+          cp THREE-LICENSE.txt output/
+      - name: Verify and stage the lesson video
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download baduanjin-v1.0.0 --repo "$GITHUB_REPOSITORY" --pattern 'baduanjin-v1.mp4' --dir output
+          echo '8865bb4c22f5193653bfd87fb73086d4d495986cb2bef0d1c478b8675b0d1346  output/baduanjin-v1.mp4' | sha256sum --check
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: output
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish site
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
