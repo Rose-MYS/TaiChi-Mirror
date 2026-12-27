@@ -43,6 +43,12 @@ if(!fs.existsSync(still)){
 }
 const {cover,icons}=JSON.parse(fs.readFileSync(still))
 let html=fs.readFileSync('baduanjin/player.html','utf8')
+if(process.argv.includes('--web')){
+ const back='<a class="home" href="../" aria-label="返回选课首页">‹ 选课</a>'
+ const css='header .home{color:inherit;text-decoration:none;font-size:15px;line-height:40px;white-space:nowrap;font-weight:600;padding-right:14px;border-right:1px solid #c9d9d2}header .home:hover{text-decoration:underline}@media(max-width:480px){header .home{padding-right:7px;font-size:14px}header{gap:8px}header .brand{font-size:21px}header svg{width:24px}}'
+ html=html.replace('<header>','<header>'+back).replace('</style>',css+'</style>')
+   .replace('<div class="extras">','<div class="extras"><a href="../baduanjin.srt" download>下载字幕</a>')
+}
 const gettime=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
 const links=sections.map(({title,start},i)=>`<button class="step" data-i="${i}"><img alt="" src="${icons[i]}"><span>${title}</span><time>${gettime(start)}</time></button>`).join('')
 for(const [key,str] of Object.entries({links,source:filename,cover,sections:JSON.stringify(sections),duration:String(duration),length:gettime(duration)}))

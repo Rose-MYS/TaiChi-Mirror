@@ -1,0 +1,86 @@
+// The animation clock owns seeking and loops. Both audio tracks stay local.
+export function soundtrack(assets,redraw){
+ const head=document.querySelector('header')
+ const panel=document.createElement('div')
+ panel.id='soundtrack'
+ panel.innerHTML='<select id="voice" aria-label="声音"><option value="teacher">老师原声</option><option value="guide">中文口令</option><option value="off">静音</option></select><input type="range" min="0" max="100" value="85" aria-label="音量" id="volume"><button id="unlock" hidden>点此开声</button>'
+ head.append(panel)
+ const mode=panel.querySelector('select'),gain=panel.querySelector('input'),retry=panel.querySelector('button')
+ const style=document.createElement('style')
+ style.textContent=`#soundtrack{display:flex;align-items:center;margin-left:14px;gap:10px}header small{margin-left:auto}#voice{background:#e1efe9;color:#1c6157;font-size:13px;border:1px solid #cbded5;border-radius:11px;padding:0 7px;min-height:37px;cursor:pointer}#volume{margin:0;padding:0;width:76px;min-width:0;height:38px;cursor:pointer;accent-color:#19685d;appearance:auto}#volume::-webkit-slider-thumb{appearance:auto}#unlock{font-size:13px;padding:0 6px;color:#8a3f19}#soundtrack audio{display:none}#soundtrack [hidden]{display:none!important}#soundtrack select:disabled{opacity:.6}#original{position:absolute;bottom:6px;right:7px;font-size:12px;background:#f0faf5ed;min-height:35px}#original:disabled{opacity:1;color:#48655c}@media(max-width:860px){#volume{display:none}#soundtrack{margin-left:0;gap:2px}#voice{padding:0 3px;font-size:12px}header{gap:4px}header #note{font-size:10px;max-width:76px}}@media(max-width:420px){header #title{max-width:83px}header #note{max-width:65px}}@media(max-width:357px){header #title{display:none}}`
+ document.head.append(style)
+ function track(name){
+   const bytes=Uint8Array.from(atob(assets[name]),s=>s.charCodeAt(0))
+   const a=document.createElement('audio')
+   a.id=name;a.preload='auto';a.preservesPitch=true;a.volume=.85
+   a.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));panel.append(a)
+   a.onerror=()=>{retry.hidden=false;retry.textContent='音频解码失败'}
+   return a
+ }
+ const teacher=assets.teacher?track('teacher'):null,guide=track('guide')
+ if(!teacher){mode.options[0].hidden=true;mode.value='guide'}
+ const box=document.querySelector('#videoBox')
+ const origin=document.createElement('button')
+ if(box&&teacher){
+   origin.id='original';box.append(origin)
+   origin.onclick=()=>{mode.value=mode.value==='teacher'?'guide':'teacher';mode.onchange()}
+ }
+ const titles=assets.cues.flatMap((cue,i)=>cue[3]?[i]:[])
+ let priorSequence=false
+ let choice=mode.value,current='',wasPlaying=false,previous=-1,index=-1,token=0,timer,blocked=false
+ function pause(){
+   clearTimeout(timer);token++;teacher?.pause();guide.pause()
+ }
+ function start(audio){
+   const serial=++token
+   audio.play().then(()=>{if(serial===token)retry.hidden=true}).catch(e=>{
+     if(serial!==token||e.name==='AbortError')return
+     blocked=true;retry.hidden=false
+   })
+ }
+ function speak(k){
+   const [,offset,duration]=assets.cues[k]
+   clearTimeout(timer);guide.pause();guide.currentTime=offset
+   const end=offset+duration+.025
+   start(guide)
+   const serial=token
+   function check(){
+     if(token!==serial)return
+     if(guide.currentTime>=end){guide.pause();return}
+     timer=setTimeout(check,Math.min(100,Math.max(10,800*(end-guide.currentTime))))
+   }
+   check()
+ }
+ retry.onclick=()=>{blocked=false;wasPlaying=false;redraw()}
+ mode.onchange=()=>{
+   choice=mode.value
+   if(choice!=='off'&&Number(gain.value)===0){gain.value=85;guide.volume=.85;if(teacher)teacher.volume=.85}
+   blocked=false;retry.hidden=true;redraw()
+ }
+ gain.oninput=()=>{guide.volume=Number(gain.value)/100;if(teacher)teacher.volume=guide.volume}
+ return (t,playing,speed,compact=false,recall=false,sequence=null)=>{
+   if(!!sequence!==priorSequence){pause();wasPlaying=false;index=-1;priorSequence=!!sequence}
+   const forceGuide=!!sequence||compact||speed<.5||recall
+   const active=forceGuide&&choice==='teacher'?'guide':choice
+   mode.options[0].disabled=!teacher||forceGuide
+   mode.value=active;mode.title=sequence?'整套演练只报各式名称':forceGuide?'紧凑、极慢或回忆模式使用短口令':teacher?'切换原声、口令或静音':'切换中文口令或静音'
+   origin.disabled=forceGuide
+   origin.textContent=sequence?'招式口令':forceGuide?'短口令模式':active==='teacher'?'关闭原声':'开启原声'
+   if(active!==current){pause();wasPlaying=false;current=active}
+   if(!playing||active==='off'||blocked){
+     if(wasPlaying)pause()
+     wasPlaying=false;return
+   }
+   const reset=!wasPlaying||t<previous-.005
+   if(active==='teacher'){
+     if(teacher.playbackRate!==speed)teacher.playbackRate=speed
+     if(reset||(!teacher.seeking&&Math.abs(teacher.currentTime-t)>.22))teacher.currentTime=t
+     if(teacher.paused)start(teacher)
+   }else{
+     const k=sequence?titles[sequence.steps.findLastIndex(s=>s.start<=t)]:assets.cues.findLastIndex(([at,,duration,title])=>at-(title?0:.72)<=t)
+     if(k>=0&&(reset||k!==index))speak(k)
+     index=k
+   }
+   previous=t;wasPlaying=true
+ }
+}

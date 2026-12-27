@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6ef">
+<meta name="description" content="太极镜，二十四式简化太极拳三维互动与站式八段锦双视角视频。分式慢练或整套跟练，配有中文口令。">
+<title>太极镜 · 选择练习</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183f38;--pine:#155e55;--muted:#566e66;--line:#d7dfd6;--paper:#f7f6ef;--serif:'STKaiti','KaiTi','Kaiti SC','Songti SC','Noto Serif CJK SC','SimSun',serif}
+body{margin:0;min-height:100svh;color:var(--ink);font:16px/1.6 'PingFang SC','Microsoft YaHei',sans-serif;background:radial-gradient(ellipse at 0 36%,#e6efe6,transparent 45%),radial-gradient(ellipse at 100% 74%,#f5e9d4,transparent 49%),var(--paper)}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #c56238;outline-offset:5px}
+button{background:none;border:none;padding:0}
+header,main,footer{width:min(91%,1160px);margin:auto}
+header,header b,.tips,.meta,.meta span,.go,.row,footer,dialog form{display:flex;align-items:center}
+header{height:clamp(76px,10vh,102px);justify-content:space-between;border-bottom:1px solid #24544a26}
+header b{font:700 31px/1.3 var(--serif);letter-spacing:.1em;gap:12px}
+header b svg{width:38px;height:38px}
+.tips{border-radius:6px;gap:8px;font-size:15px;min-height:44px;color:#34594f}
+.tips:hover{color:#983e1d}
+.tips svg{width:20px}
+h1,h2,p{margin:0}
+h1{font:700 clamp(34px,3.5vw,47px)/1.28 var(--serif);letter-spacing:.075em;text-align:center}
+.intro{padding:clamp(29px,5.6vh,72px) 0 clamp(26px,4.4vh,56px);display:grid;place-items:center;gap:15px}
+.rule{display:flex;align-items:center;gap:11px;color:#b66038}
+.rule:before,.rule:after{content:'';width:55px;height:1px;background:linear-gradient(90deg,transparent,#b589646e)}
+.rule:after{transform:scaleX(-1)}
+.rule i{width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
+.courses{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.3vw,34px)}
+.course{--accent:var(--pine);--light:#e1f0e9;display:block;text-decoration:none;border-radius:20px;overflow:hidden;background:#fffef9;box-shadow:0 14px 40px #2243360c,0 0 0 1px #314c3716;transition:transform .24s,box-shadow .24s}
+.eight{--accent:#914b24;--light:#f8e9d4}
+.scene{overflow:hidden;background:var(--light)}
+.scene img{display:block;width:100%;aspect-ratio:1440/850;height:auto;object-fit:cover;transition:transform .65s}
+.info{padding:clamp(20px,2vw,30px) clamp(20px,2.25vw,34px) clamp(23px,2.2vw,32px)}
+.row{gap:10px;justify-content:space-between}
+h2{font:700 clamp(26px,2.5vw,36px)/1.4 var(--serif);letter-spacing:.04em;color:var(--ink)}
+.eight h2{color:#58341e}
+.go{color:white;background:var(--accent);gap:14px;border-radius:26px;height:46px;padding:0 19px 0 22px;flex-shrink:0;font-size:15px;letter-spacing:.04em}
+.go svg{width:20px;transition:transform .25s}
+.meta{gap:14px;color:var(--accent);font-size:14px;flex-wrap:wrap;margin-top:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+.meta span{gap:6px}
+.meta span+span{padding-left:14px;border-left:1px solid #24544a30}
+.meta svg{width:17px}
+.info p{font-size:15px;margin-top:10px;color:var(--muted)}
+footer{font-size:13px;justify-content:center;gap:9px;padding:clamp(28px,5.2vh,68px) 0;color:#5a7067;text-align:center;letter-spacing:.045em}
+footer svg{width:19px;flex-shrink:0}
+dialog{background:#fffef9;border:1px solid var(--line);border-radius:18px;max-width:min(90%,480px);padding:28px;color:var(--ink)}
+dialog::backdrop{background:#0f2e2b62;backdrop-filter:blur(3px)}
+dialog form{justify-content:space-between}
+dialog h2{font-size:28px}
+dialog button{width:40px;height:40px;font-size:24px;border-radius:50%;background:#e5eee7}
+dialog p{color:var(--muted);font-size:15px}
+dialog h3{font-size:17px;margin:20px 0 5px}
+@media(hover:hover){
+ .course:hover{transform:translateY(-4px);box-shadow:0 15px 42px #25453320,0 0 0 1px #314c3716}
+ .course:hover img{transform:scale(1.02)}
+ .course:hover .go svg{transform:translateX(4px)}
+}
+@media(max-height:790px) and (min-width:801px){
+ .intro{padding:24px 0;gap:9px}
+ header{height:68px}footer{padding:23px 0}
+ .scene img{height:min(38vh,28vw);object-fit:cover;min-height:min(25vw,300px)}
+ .info{padding-top:19px;padding-bottom:20px}
+ .meta{margin-top:10px}
+}
+@media(max-width:990px){
+ .meta{gap:9px;font-size:13px}
+ .meta span+span{padding-left:9px}
+ .info p{font-size:14px}
+ .go{padding:0 13px;gap:7px;font-size:14px;height:39px}
+}
+@media(max-width:800px){
+ main,header,footer{width:min(92%,540px)}
+ header{height:63px}
+ header b{font-size:25px;gap:8px}header b svg{width:31px}
+ .intro{padding:22px 0 19px;gap:10px}
+ h1{font-size:30px}
+ .courses{grid-template-columns:1fr;gap:18px}
+ .course{border-radius:16px}
+ .scene img{height:clamp(158px,49vw,290px);object-fit:cover}
+ .info{padding:14px 17px 16px}
+ .info p{display:none}
+ .meta{margin-top:8px;gap:10px;font-size:13px}
+ .meta svg{width:15px}
+ h2{font-size:clamp(23px,6.2vw,30px)}
+ .go{height:37px;font-size:13px;padding:0 14px}
+ .go svg{width:17px}
+ footer{font-size:12px;padding:22px 0;letter-spacing:0}
+}
+@media(max-width:365px){.go{padding:0 10px}.go svg{display:none}.meta{font-size:12px;gap:6px}.info{padding-inline:12px}footer svg{display:none}}
+@media(prefers-reduced-motion:reduce){.course,.scene img,.go svg{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <b><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1e5952"/><path d="M20 3a17 17 0 0 1 0 34a8.5 8.5 0 0 1 0-17a8.5 8.5 0 0 0 0-17" fill="#faf7e9"/><circle cx="20" cy="11.5" r="2.8" fill="#faf7e9"/><circle cx="20" cy="28.5" r="2.8" fill="#1e5952"/></svg>太极镜</b>
+ <button class="tips" aria-haspopup="dialog" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.54C12 12.4 12 13 12 14m0 2v1.8"/></svg>练习提示</button>
+</header>
+<main>
+ <div class="intro"><h1>选择今天的练习</h1><div class="rule" aria-hidden="true"><i></i></div></div>
+ <div class="courses">
+  <a class="course" href="taichi/" aria-label="进入二十四式太极拳练习">
+   <div class="scene"><img src="tai.webp" width="1440" height="850" alt="身着藏蓝太极服的教练示范单鞭"></div>
+   <div class="info">
+    <div class="row"><h2>二十四式太极拳</h2><span class="go">进入练习<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h19M14 5l7 7-7 7"/></svg></span></div>
+    <div class="meta"><span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 1 8 4.5v9L10 19l-8-4.5v-9zM2 5.5l8 4.7 8-4.7M10 10.2V19"/></svg>三维互动</span><span>分步 13:58</span><span>整套 5:48</span></div>
+    <p>旋转视角，看清手法和步法。也可以换奶蛙带练。</p>
+   </div>
+  </a>
+  <a class="course eight" href="baduanjin/" aria-label="进入站式八段锦练习">
+   <div class="scene"><img src="eight.webp" width="1440" height="850" alt="身着青绿练功服的教练示范左右开弓"></div>
+   <div class="info">
+    <div class="row"><h2>站式八段锦</h2><span class="go">进入练习<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h19M14 5l7 7-7 7"/></svg></span></div>
+    <div class="meta"><span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="3"/><path d="m8 7 5 3-5 3z" fill="currentColor"/></svg>双视角视频</span><span>11 个章节</span><span>全程 10:38</span></div>
+    <p>跟着背影同向开步，结合正侧面示范和中文口令练习。</p>
+   </div>
+  </a>
+ </div>
+</main>
+<footer><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 18C1 7 14 9 21 3c0 12-4 18-14 16M3 22l12-10"/></svg>三维示范仅供练习参考，请量力而行。</footer>
+<dialog aria-labelledby="help">
+ <form method="dialog"><h2 id="help">练习提示</h2><button aria-label="关闭">×</button></form>
+ <h3>二十四式太极拳</h3><p>先在“分步学”里选一式，拖动画面查看手脚位置。想从起势练到收势，可选“整套演练”，再点“从头演练”。浏览器不支持三维显示时，可直接播放<a href="taichi24-v1.mp4">整套视频</a>。</p>
+ <h3>站式八段锦</h3><p>点击视频开始播放。左侧背影与你同向，右侧机位补充动作细节。选中章节后，可以调慢速度或循环练习。</p>
+ <h3>跟练前</h3><p>点播放后可听到合成中文口令。请留出伸展和转身的空间。两套示范尚未经专业教练审定，出现不适请停止练习。</p>
+</dialog>
+</body>
+</html>

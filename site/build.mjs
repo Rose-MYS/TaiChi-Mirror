@@ -1,0 +1,61 @@
+// The public site ships only the two practice players and the listed assets.
+import fs from 'node:fs'
+import path from 'node:path'
+import {build} from 'esbuild'
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {validate} from '../v2/player.mjs'
+
+const [input,output]=process.argv.slice(2)
+if (!input || !output) throw Error('Usage: node site/build.mjs downloads output')
+const python=process.env.PYTHON || (process.platform==='win32'?'python':'python3')
+const read=file=>fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')
+const copy=(file,target)=>fs.copyFileSync(file,path.join(output,target))
+const tai=path.join(output,'taichi'),eight=path.join(output,'baduanjin'),work=path.join(input,'course')
+for(const dir of [tai,eight,work])fs.mkdirSync(dir,{recursive:true})
+
+const releases={
+ 'baduanjin-v1.mp4':'8865bb4c22f5193653bfd87fb73086d4d495986cb2bef0d1c478b8675b0d1346',
+ 'taichi24-v1.mp4':'926adc4afe4995f46095e590ffe72fbfb1f974e452ca8ceeaf1e2b9622c4d62b',
+ 'taichi-assets-v1.zip':'d072195061dc735cd9e5bdb12587ce0d7dd5dae8482799e478f262806d859ae6'
+}
+for(const [file,digest] of Object.entries(releases)){
+ const source=path.join(input,file), hash=createHash('sha256')
+ for await(const chunk of fs.createReadStream(source))hash.update(chunk)
+ if(hash.digest('hex')!==digest)throw Error('Unexpected release asset: '+file)
+ if(file.endsWith('.zip'))execFileSync(python,['-B','-m','zipfile','-e',source,work])
+ else copy(source,file)
+}
+
+const manifest=read(path.join(work,'assets/manifest.json'))
+const data=JSON.parse(manifest)
+if(!data.online||data.sound.teacher||data.old||data.raw)throw Error('Expected the public course pack')
+for(const lesson of [data.course,data.course.performance])validate(lesson,lesson.duration)
+fs.mkdirSync(path.join(tai,'assets'),{recursive:true})
+const clips=Object.values(data.motion).flatMap(rig=>Object.values(rig).map(c=>c.body))
+for(const {url} of [...Object.values(data.mesh),...clips]){
+ if(!/^assets\/[a-z-]+-[0-9a-f]{12}\.bin$/.test(url))throw Error('Invalid asset path')
+ copy(path.join(work,url),'taichi/'+url)
+}
+const bundle=await build({entryPoints:['v4/app.mjs'],bundle:true,minify:true,write:false,target:'es2022',legalComments:'inline'})
+const home='<a class="home" href="../" aria-label="返回选课首页">‹ 选课</a>'
+const film='<a class="film" href="../taichi24-v1.mp4">整套视频 · 5:48</a>'
+const html=read('v4/index.html')
+ .replace('<title>太极镜 · 奶蛙与二十四式</title>','<title>二十四式太极拳 · 太极镜</title>')
+ .replace('/*CSS*/',()=>read('v4/style.css')+'\n'+read('site/taichi/web.css'))
+ .replace('<header>','<header>'+home)
+ .replace('<small id="note">V4.0 · 本地练习</small>','<small id="note">三维互动练习</small>')
+ .replace('正在准备二十四式…','正在载入三维教练与动作…')
+ .replace('<footer>','<footer>'+film)
+ .replace('>重试</button>','>重试</button>'+film)
+ .replace('/*ASSETS*/',()=>manifest.replaceAll('<','\\u003C'))
+ .replace('/*APP*/',()=>bundle.outputFiles[0].text.replaceAll('</script','<\\/script'))
+fs.writeFileSync(path.join(tai,'index.html'),html)
+
+fs.copyFileSync('site/chapter-art-v2.json',path.join(work,'chapter-art-v2.json'))
+execFileSync(python,['-B','-X','utf8','baduanjin/lesson.py',work],{stdio:'inherit'})
+execFileSync(process.execPath,['baduanjin/player.mjs',work,path.join(eight,'index.html'),'../baduanjin-v1.mp4','--web'],{stdio:'inherit'})
+copy(path.join(work,'lesson.srt'),'baduanjin.srt')
+copy('THREE-LICENSE.txt','THREE-LICENSE.txt')
+for(const file of ['index.html','tai.webp','eight.webp'])copy('site/home/'+file,file)
+console.log('Ready:',output)

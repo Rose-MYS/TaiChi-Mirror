@@ -1,4 +1,4 @@
-name: Publish Baduanjin
+name: Publish TaiChi Mirror
 
 on:
   workflow_dispatch:
@@ -19,20 +19,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build practice page and captions
-        run: |
-          mkdir output course
-          cp site/chapter-art-v2.json course/
-          python3 -B -X utf8 baduanjin/lesson.py course
-          node baduanjin/player.mjs course output/index.html baduanjin-v1.mp4
-          cp course/lesson.srt output/baduanjin.srt
-          cp THREE-LICENSE.txt output/
-      - name: Verify and stage the lesson video
+      - name: Install pinned build dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Collect published lesson assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download baduanjin-v1.0.0 --repo "$GITHUB_REPOSITORY" --pattern 'baduanjin-v1.mp4' --dir output
-          echo '8865bb4c22f5193653bfd87fb73086d4d495986cb2bef0d1c478b8675b0d1346  output/baduanjin-v1.mp4' | sha256sum --check
+          mkdir downloads
+          gh release download baduanjin-v1.0.0 --repo "$GITHUB_REPOSITORY" -p baduanjin-v1.mp4 --dir downloads
+          gh release download taichi-v4.1.0 --repo "$GITHUB_REPOSITORY" -p taichi-assets-v1.zip -p taichi24-v1.mp4 --dir downloads
+      - name: Check SHA-256 and build both courses
+        run: node site/build.mjs downloads output
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: output
