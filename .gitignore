@@ -1,0 +1,17 @@
+node_modules/
+*.mp4
+*.webm
+*.task
+*.blend*
+*.glb
+*.png
+*.npz
+*.npy
+*.local.*
+preview*.html
+__pycache__/
+.venv/
+.env*
+*.pem
+*.key
+*.log
