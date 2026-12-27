@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>太极镜 · 奶蛙与二十四式</title>
+<style>/*CSS*/</style>
+<header><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1e5952"/><path d="M20 3a17 17 0 0 1 0 34a8.5 8.5 0 0 1 0-17a8.5 8.5 0 0 0 0-17" fill="#faf7e9"/><circle cx="20" cy="11.5" r="2.8" fill="#faf7e9"/><circle cx="20" cy="28.5" r="2.8" fill="#1e5952"/></svg><b>太极镜</b><span id="title">简化太极拳 · 二十四式</span></div><small id="note">V4.0 · 本地练习</small></header>
+<main>
+<article>
+<div id="cast"><div id="roles"></div><div id="clothes"></div><button id="laugh">高兴模式</button></div>
+<div id="stage">
+<canvas id="sky"></canvas><canvas id="scene" aria-label="三维动作演示"></canvas><canvas id="ink"></canvas>
+<div id="load" role="status">正在准备二十四式…</div>
+<div class="lens"><nav></nav><button id="reset" title="恢复正面和缩放">复位</button></div>
+<div id="faceview" hidden></div>
+<div class="hint">拖动旋转 · 双指缩放</div>
+<div id="emote" hidden>高兴模式</div>
+<div id="pop" hidden></div>
+</div>
+<div id="videoBox" hidden><video muted playsinline preload="metadata"></video><div>本机原片 · 静音 <time id="sourceTime"></time></div><button id="closeVideo" aria-label="关闭对照">×</button></div>
+<div class="bar">
+<div class="line"><time id="now"></time><div class="track"><div id="ticks"></div><input id="seek" aria-label="播放时间" type="range" step=".01" min="0"></div><time id="total"></time></div>
+<div class="controls">
+<button id="restart">↺ 重播</button>
+<div class="transport"><button id="prev" aria-label="上一式">❮</button><button id="play" aria-label="播放">▶</button><button id="next" aria-label="下一式">❯</button></div>
+<select id="speed" aria-label="播放速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+</div>
+</div>
+</article>
+<aside>
+<div id="modes"></div>
+<div class="brief"><small id="count"></small><h1></h1><p id="cue"></p><div id="marks"></div><div id="fine"><button id="back" aria-label="后退一秒">−1s</button><input id="scrub" type="range" aria-label="本式时间" step="0.03333333333333333" min="0"><button id="forward" aria-label="前进一秒">+1s</button></div></div>
+<div class="options" id="learn"><button id="loop">↻ 循环本式</button><button id="join">连下一式</button></div>
+<div class="options" id="follow" hidden><button id="flow" title="按手脚速度压缩停顿，不跳帧段">紧凑节奏</button><button id="prep">准备 3 秒</button><button id="hint">下式预告</button></div>
+<div class="options" id="routine" hidden><button id="begin">从头演练</button><button id="ready">准备 3 秒</button><button id="advance">下式预告</button></div>
+<div id="recall" hidden><div class="options"><button id="reveal">看下一式</button><button id="yes">记住了</button><button id="no">再练一次</button><button id="again">再测一遍</button></div></div>
+<div id="jump"><strong>二十四式</strong><select id="form" aria-label="直达招式"></select></div>
+<div id="list"></div>
+<div id="reviews"></div>
+</aside>
+<section><div class="tools"><strong>特写</strong><div id="closeups"></div><button id="best">推荐视角</button><button id="auto" title="跟随胸口朝向平缓转动镜头">跟随转身</button><button id="triple">三视图</button><select id="lens" aria-label="三视图第三机位" hidden><option value="1">正面</option><option value="3">右侧</option><option value="4">俯视</option><option value="5">第一人称</option></select><button id="compare">新旧对照</button><button id="attach">＋ 原片对照</button></div>
+<div class="tools"><strong>观察</strong><button id="labels">左右标记</button><button id="feet">脚印</button><button id="trail">手腕轨迹</button><button id="com" title="按身体分段权重估计，橙圈表示地面投影">重心投影</button><button id="upper">淡化上身</button><button id="lower">淡化下身</button><button id="raw">原始骨架</button><button id="clear">重置练习进度</button></div><input hidden id="source" type="file" accept="video/*"></section>
+</main>
+<footer><span id="help">左右以人物自身为准 · 罗盘以起势为前，箭头表示胸口朝向 · 空格播放或暂停</span><span id="store"></span></footer>
+<dialog id="confirm"><h2>重置练习进度？</h2><p>将从起势开始，清空本页的待练衔接。倍速、造型和标记偏好会保留。</p><form method="dialog"><button>取消</button><button value="reset">确认重置</button></form></dialog><div id="error" hidden><p></p><button onclick="location.reload()">重试</button></div>
+<script id="assets" type="application/json">/*ASSETS*/</script><script>/*APP*/</script></html>

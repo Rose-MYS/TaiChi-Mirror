@@ -1,0 +1,18 @@
+/* Online classes use the published models and synthetic voice only. */
+#raw,#attach,#compare{display:none!important}
+header .home,#error .film,footer .film{
+ color:#175c54;text-decoration:none;font-weight:600;white-space:nowrap;
+ display:inline-flex;align-items:center;justify-content:center;min-height:40px;
+}
+header .home{margin-right:9px;padding-right:14px;border-right:1px solid #c9d9d2;font-size:15px}
+header .home:hover,.film:hover{text-decoration:underline}
+#error .film{margin:0 12px}
+footer{flex-wrap:wrap}
+footer .film{margin-right:8px}
+@media(max-width:1050px){header #note{display:none}header #soundtrack{margin-left:auto}}
+@media(max-width:690px){
+ header .brand #title{display:none}
+ header .home{font-size:14px;padding-right:8px;margin-right:2px}
+}
+@media(max-width:415px){#soundtrack #volume{width:48px}.brand svg{width:24px}}
+@media(max-width:360px){#soundtrack #volume{display:none}}
