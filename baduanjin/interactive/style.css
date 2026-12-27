@@ -1,0 +1,50 @@
+header .film{margin-left:12px;border:1px solid #b8d4c8;border-radius:10px;padding:8px 13px;font-size:14px;font-weight:600;color:var(--pine);text-decoration:none;white-space:nowrap}
+header .film:hover{background:var(--mint)}
+#spoken{display:flex;justify-content:center;align-items:center;gap:14px;padding-bottom:7px;line-height:1.55}
+#part{font-size:13px;letter-spacing:.035em;color:var(--gold);white-space:nowrap;font-weight:600}
+#speech{border-left:1px solid var(--line);padding-left:14px}
+.happy #spoken{visibility:hidden}
+#partName{font-size:13px;color:var(--sub);margin-top:11px}
+#rounds{display:flex;align-items:center;gap:5px;margin-top:5px}
+#rounds button{background:#eaf1eb;border:1px solid #d7e5dc;color:var(--pine);padding:0 3px;flex:1;min-height:32px;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}
+#rounds button.active,#rounds button:hover,#whole{color:white;background:var(--pine)}
+#rounds button.active{font-weight:700}
+#skip{font-weight:600;color:var(--pine);margin-top:6px;padding-left:4px}
+#skip:hover{text-decoration:underline}
+#cue{min-height:0}
+#marks{margin-top:10px;gap:4px}
+#marks button{padding:2px 7px}
+#list button{gap:9px;padding-inline:7px}
+#list em{min-width:17px;text-align:center}
+#form{max-width:70%}
+h1{font-size:clamp(25px,2.3vw,36px);line-height:1.28}
+#load{white-space:nowrap}
+#whole:hover{background:#257465}
+#whole:focus-visible,a:focus-visible{outline:3px solid #be7d41;outline-offset:2px}
+@media(max-width:1180px){header #note{display:none}header #soundtrack{margin-left:auto}}
+@media(max-width:1040px){
+ #marks button{font-size:12px;padding-inline:5px}
+ #rounds{gap:3px}#rounds button{padding:0 2px;font-size:12px}
+}
+@media(max-width:820px){
+ #spoken{font-size:14px;gap:9px}
+ #part{font-size:12px}#speech{padding-left:9px}
+ #rounds button{min-height:36px;font-size:13px}
+ #marks button{min-height:34px;padding:3px 8px;font-size:13px}
+ #skip{min-height:38px}
+ header #title{display:none}
+ header .film{font-size:13px;margin-left:5px;padding:6px}
+}
+@media(max-width:480px){
+ header .brand b{font-size:19px}header .brand{gap:2px}
+ header .home{margin:0;padding-right:5px}
+ header .film{padding:6px 5px;margin-left:1px;font-size:12px}
+ #spoken{font-size:13px;gap:6px;min-height:39px;padding-bottom:4px}
+ #part{font-size:11px;letter-spacing:0}#speech{padding-left:6px}
+}
+@media(max-width:410px){
+ #soundtrack #volume{display:none}
+ header:has(#unlock:not([hidden])) .brand{display:none}
+}
+@media(max-width:345px){header .brand svg{display:none}#rounds button{font-size:12px}#marks button{font-size:12px;padding-inline:6px}}
+@media(max-height:550px){#spoken{padding-bottom:1px;font-size:12px}}

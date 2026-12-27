@@ -161,5 +161,14 @@ film.onratechange=()=>{
 }
 byId('normal').onclick=()=>film.playbackRate=1
 show(0)
+const interactive=document.querySelector('a.practice')
+if(interactive){
+  interactive.onclick=()=>interactive.hash='t='+film.currentTime.toFixed(2)
+  const t=Number(new URLSearchParams(location.hash.slice(1)).get('t'))
+  if(Number.isFinite(t)&&t>0&&t<=duration){
+    cover.hidden=true;film.controls=true
+    film.currentTime=t
+  }
+}
 </script>
 </body></html>

@@ -49,6 +49,12 @@ if(process.argv.includes('--web')){
  html=html.replace('<header>','<header>'+back).replace('</style>',css+'</style>')
    .replace('<div class="extras">','<div class="extras"><a href="../baduanjin.srt" download>下载字幕</a>')
 }
+if(process.argv.includes('--interactive')){
+ const practice=process.argv.includes('--web')?'./':'太极镜-八段锦-三维互动.html'
+ const link='<a class="practice" href="'+practice+'">三维互动</a>'
+ const css='header .practice{white-space:nowrap;border:1px solid #b8d4c8;border-radius:10px;padding:8px 12px;font-size:14px;text-decoration:none;font-weight:600;color:var(--jade)}header .practice:hover{background:#e1efe9}@media(max-width:760px){header small{display:none}header .practice{margin-left:auto;padding:7px;font-size:13px}}@media(max-width:380px){header strong,header hr{display:none}}'
+ html=html.replace('<small>背面跟练',link+'<small>背面跟练').replace('</style>',css+'</style>')
+}
 const gettime=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
 const links=sections.map(({title,start},i)=>`<button class="step" data-i="${i}"><img alt="" src="${icons[i]}"><span>${title}</span><time>${gettime(start)}</time></button>`).join('')
 for(const [key,str] of Object.entries({links,source:filename,cover,sections:JSON.stringify(sections),duration:String(duration),length:gettime(duration)}))

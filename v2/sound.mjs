@@ -1,4 +1,4 @@
-// The animation clock owns seeking and loops. Both audio tracks stay local.
+// The animation clock owns seeking and loops. Guide audio may be a cue bank or a continuous take.
 export function soundtrack(assets,redraw){
  const head=document.querySelector('header')
  const panel=document.createElement('div')
@@ -10,10 +10,15 @@ export function soundtrack(assets,redraw){
  style.textContent=`#soundtrack{display:flex;align-items:center;margin-left:14px;gap:10px}header small{margin-left:auto}#voice{background:#e1efe9;color:#1c6157;font-size:13px;border:1px solid #cbded5;border-radius:11px;padding:0 7px;min-height:37px;cursor:pointer}#volume{margin:0;padding:0;width:76px;min-width:0;height:38px;cursor:pointer;accent-color:#19685d;appearance:auto}#volume::-webkit-slider-thumb{appearance:auto}#unlock{font-size:13px;padding:0 6px;color:#8a3f19}#soundtrack audio{display:none}#soundtrack [hidden]{display:none!important}#soundtrack select:disabled{opacity:.6}#original{position:absolute;bottom:6px;right:7px;font-size:12px;background:#f0faf5ed;min-height:35px}#original:disabled{opacity:1;color:#48655c}@media(max-width:860px){#volume{display:none}#soundtrack{margin-left:0;gap:2px}#voice{padding:0 3px;font-size:12px}header{gap:4px}header #note{font-size:10px;max-width:76px}}@media(max-width:420px){header #title{max-width:83px}header #note{max-width:65px}}@media(max-width:357px){header #title{display:none}}`
  document.head.append(style)
  function track(name){
-   const bytes=Uint8Array.from(atob(assets[name]),s=>s.charCodeAt(0))
+   const source=assets[name]
    const a=document.createElement('audio')
    a.id=name;a.preload='auto';a.preservesPitch=true;a.volume=.85
-   a.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));panel.append(a)
+   if(source.url)a.src=source.url
+   else{
+     const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(source):Uint8Array.from(atob(source),s=>s.charCodeAt(0))
+     a.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))
+   }
+   panel.append(a)
    a.onerror=()=>{retry.hidden=false;retry.textContent='音频解码失败'}
    return a
  }
@@ -25,7 +30,7 @@ export function soundtrack(assets,redraw){
    origin.id='original';box.append(origin)
    origin.onclick=()=>{mode.value=mode.value==='teacher'?'guide':'teacher';mode.onchange()}
  }
- const titles=assets.cues.flatMap((cue,i)=>cue[3]?[i]:[])
+ const titles=(assets.cues||[]).flatMap((cue,i)=>cue[3]?[i]:[])
  let priorSequence=false
  let choice=mode.value,current='',wasPlaying=false,previous=-1,index=-1,token=0,timer,blocked=false
  function pause(){
@@ -63,7 +68,7 @@ export function soundtrack(assets,redraw){
    const forceGuide=!!sequence||compact||speed<.5||recall
    const active=forceGuide&&choice==='teacher'?'guide':choice
    mode.options[0].disabled=!teacher||forceGuide
-   mode.value=active;mode.title=sequence?'整套演练只报各式名称':forceGuide?'紧凑、极慢或回忆模式使用短口令':teacher?'切换原声、口令或静音':'切换中文口令或静音'
+   mode.value=active;mode.title=assets.continuous?'切换中文口令或静音':sequence?'整套演练只报各式名称':forceGuide?'紧凑、极慢或回忆模式使用短口令':teacher?'切换原声、口令或静音':'切换中文口令或静音'
    origin.disabled=forceGuide
    origin.textContent=sequence?'招式口令':forceGuide?'短口令模式':active==='teacher'?'关闭原声':'开启原声'
    if(active!==current){pause();wasPlaying=false;current=active}
@@ -72,10 +77,11 @@ export function soundtrack(assets,redraw){
      wasPlaying=false;return
    }
    const reset=!wasPlaying||t<previous-.005
-   if(active==='teacher'){
-     if(teacher.playbackRate!==speed)teacher.playbackRate=speed
-     if(reset||(!teacher.seeking&&Math.abs(teacher.currentTime-t)>.22))teacher.currentTime=t
-     if(teacher.paused)start(teacher)
+   if(active==='teacher'||assets.continuous){
+     const track=active==='teacher'?teacher:guide
+     if(track.playbackRate!==speed)track.playbackRate=speed
+     if(reset||(!track.seeking&&Math.abs(track.currentTime-t)>.22))track.currentTime=t
+     if(track.paused)start(track)
    }else{
      const k=sequence?titles[sequence.steps.findLastIndex(s=>s.start<=t)]:assets.cues.findLastIndex(([at,,duration,title])=>at-(title?0:.72)<=t)
      if(k>=0&&(reset||k!==index))speak(k)
