@@ -1,3 +1,4 @@
+import {rounds} from './rounds.mjs'
 import {bindSpeed} from '../v2/speed.mjs'
 import {soundtrack} from '../v2/sound.mjs'
 import {init} from './view.mjs'
@@ -13,13 +14,19 @@ const toggle=(q,on)=>{const b=$(q);b.classList.toggle('active',on);b.ariaPressed
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 async function boot(){
  const course=lesson
- for(const c of [course,course.performance])validate(c,c.duration)
+ for(const c of [course,course.performance].filter(Boolean))validate(c,c.duration)
  let storage
  try{storage=window.localStorage;storage.getItem('mirror')}catch{$('#store').textContent='当前浏览器无法保存进度'}
  const p=new Player(course,storage)
- let role=data.online?'man':'plain',outfit='plain',layout='solo',com=false,fun=-1,prior=false,lock=0,loading=false
+ const repetition=course.cues?rounds(p,update):null
+ if(repetition){
+   const at=new URLSearchParams(location.hash.slice(1)).get('t')
+   if(at&&Number.isFinite(Number(at)))p.seek(Number(at))
+ }
+ const castKey=data.castKey||'mirror:cast4'
+ let role=data.defaultRole||(data.online?'man':'plain'),outfit='plain',layout='solo',com=false,fun=-1,prior=false,lock=0,loading=false
  try{
-   const v=JSON.parse(storage.getItem('mirror:cast4'))
+   const v=JSON.parse(storage.getItem(castKey))
    if(v&&Object.hasOwn(clothes,v.role))role=v.role
    if(v&&Object.hasOwn(clothes,v.outfit)&&frog(v.outfit))outfit=v.outfit
  }catch{}
@@ -52,7 +59,7 @@ async function boot(){
        if(serial!==lock)return
        if(fun>=0&&!frog(k))endLaugh()
        role=k;if(frog(k))outfit=k
-       try{storage.setItem('mirror:cast4',JSON.stringify({role,outfit}))}catch{}
+       try{storage.setItem(castKey,JSON.stringify({role,outfit}))}catch{}
        model.wear(k,next);dress();update()
     }catch(e){$('#help').textContent='换装失败，'+e.message}
     finally{if(lock===serial)$('#load').hidden=true}
@@ -103,7 +110,9 @@ async function boot(){
        model.fade(next);toggle('#upper',next==='upper');toggle('#lower',next==='lower')
     }
  }
- follow(true);$('#reset').onclick=()=>view(1)
+ if(data.startView==null)follow(true)
+ else{model.view(data.startView);mark(data.startView)}
+ $('#reset').onclick=()=>view(1)
  $('#scene').addEventListener('pointermove',e=>{if(e.buttons&&!eye&&fun<0&&model.state.mode<5)mark(-1)})
  function arrange(k){
    layout=k;model.layout(k)
@@ -127,7 +136,7 @@ async function boot(){
  $('#compare').onclick=()=>split('compare')
  $('#triple').onclick=()=>split('triple')
  const names=['learn','follow','recall']
- const captions=['分步学','跟着练','自己记']
+ const captions=['分步学',repetition?'整套跟练':'跟着练','自己记']
  if(course.performance){names.push('routine');captions.push('整套演练')}
  const modes=captions.map((s,i)=>button('#modes',s,()=>{
    if(p.mode===names[i])return
@@ -145,6 +154,10 @@ async function boot(){
    update()
  }))
  const voice=soundtrack(data.sound,update)
+ if(repetition){
+    $('#whole').onclick=()=>{p.jump(0);p.play();update()}
+    $('#skip').onclick=()=>{p.jump(1);p.play();update()}
+ }
  const video=$('video'),videoBox=$('#videoBox')
  let url='',attached=false,visible=false,navKey='',lastMark=-1
  const help=$('#help').textContent
@@ -189,9 +202,9 @@ async function boot(){
  }
  $('#form').onchange=e=>{p.jump(Number(e.target.value));update()}
  const list=course.steps.map((s,i)=>{
-   $('#form').add(new Option(String(i+1).padStart(2,'0')+'  '+s.title,i))
+   $('#form').add(new Option((s.code||String(i+1).padStart(2,'0'))+'  '+s.title,i))
    const b=button('#list','',()=>{p.jump(i);update()})
-   b.innerHTML='<em>'+String(i+1).padStart(2,'0')+'</em>'+s.title+'<small>'+stamp(s.start)+'</small>'
+   b.innerHTML='<em>'+(s.code||String(i+1).padStart(2,'0'))+'</em>'+s.title+'<small>'+stamp(s.start)+'</small>'
    if(i){const tick=document.createElement('span');tick.style.left=s.start/course.duration*100+'%';$('#ticks').append(tick)}
    return b
  })
@@ -209,6 +222,7 @@ async function boot(){
   $('#join').disabled=p.index===p.last&&!p.join
   $('#loop').textContent=p.join?'↻ 循环两式':'↻ 循环本式'
   $('#list').hidden=$('#jump').hidden=$('#marks').hidden=$('#fine').hidden=rec
+  if(repetition)$('#skip').hidden=rec||i!==0
   $('#best').disabled=rec
   $('#auto').disabled=raw&&!rec
   for(const k of ['com','upper','lower'])$('#'+k).disabled=raw&&!rec
@@ -218,20 +232,20 @@ async function boot(){
    $('#form').value=String(i)
    for(const [j,b] of list.entries())b.lastElementChild.textContent=stamp(p.steps[j].start)
    $('#scrub').max=s.end-s.start-1/30
-   $('#marks').replaceChildren()
+   if(!repetition)$('#marks').replaceChildren()
    lastMark=-1
    if(!rec){
      const el=list[i],parent=$('#list')
      const y=el.getBoundingClientRect().top-parent.getBoundingClientRect().top
      if(y<0||y+el.offsetHeight>parent.clientHeight)parent.scrollTop+=y-parent.clientHeight*.35
-     for(const [t,label] of s.marks||[]){
+     if(!repetition)for(const [t,label] of s.marks||[]){
       const b=button('#marks',label,()=>{p.pause();p.seek(t);update()})
       b.title='定位至 '+stamp(t)
      }
    }
   }
   list.forEach((el,j)=>el.classList.toggle('active',j===i))
-  $('#count').textContent=routine?'整套演练 · 第 '+(i+1)+' / 24 式':rec?'自我评估 · '+(i+1)+' / '+p.steps.length:'第 '+(i+1)+' 式 / 共 '+p.steps.length+' 式'
+  $('#count').textContent=routine?'整套演练 · 第 '+(i+1)+' / 24 式':rec?'自我评估 · '+(i+1)+' / '+p.steps.length:s.count||'第 '+(i+1)+' 式 / 共 '+p.steps.length+' 式'
   $('h1').textContent=({ask:'接下来怎么做？',rate:'这次记住了吗？',done:'本轮完成'})[p.phase]||s.title
   $('#cue').textContent=({ask:'回想下一式，做完再看示范核对。',rate:'刚看完「'+s.title+'」。点再练一次，将前后两式加入复习。',done:p.review.size?'选择下面的衔接，重新练习。':'本轮没有标记待练衔接。'})[p.phase]||s.cue
   for(const [id,phase] of Object.entries({yes:'rate',no:'rate',reveal:'ask',again:'done'}))$('#'+id).hidden=p.phase!==phase
@@ -258,12 +272,17 @@ async function boot(){
  function draw(){
   sync();syncVideo()
   voice?.(p.t,p.playing&&!p.wait,p.speed,p.compact,p.mode==='recall',p.mode==='routine'?p.c:null)
-  const mark=p.steps[p.index].marks?.findLastIndex(([t])=>t<=p.t+.01)??-1
+  if(repetition)repetition()
+  const mark=repetition?-1:p.steps[p.index].marks?.findLastIndex(([t])=>t<=p.t+.01)??-1
   if(mark!==lastMark){
     lastMark=mark
     Array.from($('#marks').children).forEach((b,j)=>b.classList.toggle('active',j===mark))
   }
-  if(dirty){model.draw(p.t,p.mode==='routine',fun);dirty=false}
+  if(dirty){
+    const clip=course.preview
+    const t=clip&&p.t<clip.until?clip.from+p.t*clip.rate:p.t
+    model.draw(t,p.mode==='routine',fun);dirty=false
+  }
   const step=p.steps[p.index],scrub=$('#scrub')
   scrub.value=p.t-step.start
   scrub.style.setProperty('--progress',100*(p.t-step.start)/(step.end-step.start)+'%')
@@ -297,7 +316,7 @@ async function boot(){
  $('#scrub').oninput=e=>fine(p.steps[p.index].start+Number(e.target.value))
  const recommended=[26,55,102,121,57,116,136,302,31,16,20,120,95,20,265,300,300,338,303,277,77,64,26,4]
  const actions={
-  best:()=>view(1,recommended[p.index]),com:()=>com=!com,
+  best:()=>view(1,p.steps[p.index].view??recommended[p.index]),com:()=>com=!com,
   back:()=>fine(p.t-1),forward:()=>fine(p.t+1),
   play:()=>p.playing?p.pause():p.play(),
   prev:()=>p.jump(p.index-1),next:()=>p.jump(p.index+1),
@@ -326,7 +345,7 @@ async function boot(){
  document.onvisibilitychange=()=>{if(document.hidden){resume=prior=false;if(fun>=0)endLaugh();p.pause();update()}}
  document.onkeydown=e=>{
    if(e.code==='Escape'&&fun>=0){endLaugh();update()}
-   if(e.code==='Space'&&fun<0&&!e.repeat&&!e.target.matches('input,button,select')&&!$('#confirm').open){e.preventDefault();$('#play').click()}
+   if(e.code==='Space'&&fun<0&&!e.repeat&&!e.target.matches('input,button,select,a')&&!$('#confirm').open){e.preventDefault();$('#play').click()}
  }
  window.practice={p,model,update,get state(){return {...model.state,ready:true,modeName:p.mode,time:p.t,index:p.index,playing:p.playing,attached,visible,speed:p.speed}}}
  update()

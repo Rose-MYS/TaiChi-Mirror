@@ -49,11 +49,25 @@ export async function init(box,data,role){
        const start=vec(0,small?.134:.105,small?-.24:-.105).applyMatrix4(m)
        const forward=vec(0,0,-1).transformDirection(m)
        if(gaze==='feet')start.addScaledVector(forward,small?.16:.075)
-       let horizontal=Math.atan2(-forward.x,-forward.z)+headYaw*rad
        const ref=gaze==='hands'?avg(hand('L'),hand('R')):avg(foot('L'),foot('R'))
-       const tilt=clamp((gaze==='ahead'?8:gaze==='feet'?88:Math.atan2(start.y-ref.y,Math.max(.29,Math.hypot(ref.x-start.x,ref.z-start.z)))/rad)+headTilt,-36,89)
+       // Pitch passes through vertical on both the overhead reach and the
+       // forward fold. Use the ear-to-ear axis to keep left and right stable.
+       const track=data.course.cues&&gaze!=='ahead'
+       const right=vec(1,0,0).transformDirection(m)
+       const heading=track?Math.atan2(-right.z,right.x):Math.atan2(-forward.x,-forward.z)
+       const horizontal=heading+headYaw*rad
+       const dx=ref.x-start.x,dz=ref.z-start.z
+       const distance=Math.max(.29,Math.hypot(dx,dz))
+       const depth=-dx*Math.sin(heading)-dz*Math.cos(heading)
+       const over=T.MathUtils.smoothstep(ref.y-start.y,0,.17)
+       const fold=T.MathUtils.smoothstep(-forward.y,.38,.87)
+       const weight=track?Math.max(over,fold):0
+       const look=Math.atan2(start.y-ref.y,T.MathUtils.lerp(distance,depth,weight))/rad
+       const down=gaze==='feet'?T.MathUtils.lerp(88,look,weight):look
+       const tilt=clamp((gaze==='ahead'?8:down)+headTilt,track?-115:-36,track?161:89)
        cam.position.copy(start);cam.fov=clamp((aspect<1?115:gaze==='hands'?105:91)*zoom,58,122)
-       cam.lookAt(start.add(vec(0,0,-1).applyAxisAngle(vec(1,0,0),-tilt*rad).applyAxisAngle(vec(0,1,0),horizontal)))
+       // Euler angles keep left/right stable when crossing the vertical.
+       cam.rotation.set(-tilt*rad,horizontal,0,'YXZ')
     }else{
        let up=kind===4?88:fun>=0?funPitch:pitch
        if(close){
@@ -174,7 +188,8 @@ export async function init(box,data,role){
        swap(obj)
        obj.scene.visible=funny||!raw||legacy
        floor.visible=grid.visible=kind===5||kind===4
-       if(!legacy)a.focus(funny?'':focus||(kind===5&&gaze==='feet'||kind===8?'torso':''))
+       const throughBody=kind===5&&(gaze==='feet'||data.course.cues&&frog(who)&&gaze==='hands')
+       if(!legacy)a.focus(funny?'':focus||(throughBody||kind===8?'torso':''))
        shade(obj,!funny&&kind!==6&&kind!==7&&obj.scene.visible,com)
        aim(obj,who,width,height,angle,kind)
        const box=[Math.round(x*ratio),Math.round((h-y-height)*ratio),Math.ceil(width*ratio),Math.ceil(height*ratio)]

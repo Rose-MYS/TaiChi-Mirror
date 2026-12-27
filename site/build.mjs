@@ -4,9 +4,10 @@ import path from 'node:path'
 import {build} from 'esbuild'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
+import {buildPractice} from '../baduanjin/interactive/build.mjs'
 import {validate} from '../v2/player.mjs'
 
-const [input,output]=process.argv.slice(2)
+const [input,output,offline]=process.argv.slice(2)
 if (!input || !output) throw Error('Usage: node site/build.mjs downloads output')
 const python=process.env.PYTHON || (process.platform==='win32'?'python':'python3')
 const read=file=>fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')
@@ -15,6 +16,7 @@ const tai=path.join(output,'taichi'),eight=path.join(output,'baduanjin'),work=pa
 for(const dir of [tai,eight,work])fs.mkdirSync(dir,{recursive:true})
 
 const releases={
+ 'baduanjin-3d-v2.zip':'e69f60bdcccdc0e6b07a2842ed067419916aa8ead3db56970a98dc19351a66dd',
  'baduanjin-v1.mp4':'8865bb4c22f5193653bfd87fb73086d4d495986cb2bef0d1c478b8675b0d1346',
  'taichi24-v1.mp4':'926adc4afe4995f46095e590ffe72fbfb1f974e452ca8ceeaf1e2b9622c4d62b',
  'taichi-assets-v1.zip':'d072195061dc735cd9e5bdb12587ce0d7dd5dae8482799e478f262806d859ae6'
@@ -54,7 +56,16 @@ fs.writeFileSync(path.join(tai,'index.html'),html)
 
 fs.copyFileSync('site/chapter-art-v2.json',path.join(work,'chapter-art-v2.json'))
 execFileSync(python,['-B','-X','utf8','baduanjin/lesson.py',work],{stdio:'inherit'})
-execFileSync(process.execPath,['baduanjin/player.mjs',work,path.join(eight,'index.html'),'../baduanjin-v1.mp4','--web'],{stdio:'inherit'})
+execFileSync(process.execPath,['baduanjin/player.mjs',work,path.join(eight,'video.html'),'../baduanjin-v1.mp4','--web','--interactive'],{stdio:'inherit'})
+buildPractice(work,eight,data,bundle.outputFiles[0].text)
+if(offline){
+ fs.mkdirSync(offline,{recursive:true})
+ buildPractice(work,offline,data,bundle.outputFiles[0].text,true)
+ const movie='太极镜-站式八段锦-双视角跟练.mp4'
+ execFileSync(process.execPath,['baduanjin/player.mjs',work,path.join(offline,'太极镜-八段锦-双视角视频.html'),movie,'--interactive'],{stdio:'inherit'})
+ for(const [src,target] of [[path.join(input,'baduanjin-v1.mp4'),movie],[path.join(work,'lesson.srt'),'太极镜-八段锦-口令字幕.srt'],['THREE-LICENSE.txt','THREE-LICENSE.txt']])
+   fs.copyFileSync(src,path.join(offline,target))
+}
 copy(path.join(work,'lesson.srt'),'baduanjin.srt')
 copy('THREE-LICENSE.txt','THREE-LICENSE.txt')
 for(const file of ['index.html','tai.webp','eight.webp'])copy('site/home/'+file,file)
