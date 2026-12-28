@@ -12,11 +12,12 @@ export function soundtrack(assets,redraw){
  function track(name){
    const source=assets[name]
    const a=document.createElement('audio')
-   a.id=name;a.preload='auto';a.preservesPitch=true;a.volume=.85
+   a.id=name;a.preload=name==='routineAudio'?'none':'auto';a.preservesPitch=true;a.volume=.85
    if(source.url)a.src=source.url
    else{
-     const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(source):Uint8Array.from(atob(source),s=>s.charCodeAt(0))
-     a.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))
+     const encoded=source.base64||source
+     const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),s=>s.charCodeAt(0))
+     a.src=URL.createObjectURL(new Blob([bytes],{type:source.type||'audio/mpeg'}))
    }
    panel.append(a)
    a.onerror=()=>{retry.hidden=false;retry.textContent='音频解码失败'}
@@ -24,6 +25,9 @@ export function soundtrack(assets,redraw){
  }
  const teacher=assets.teacher?track('teacher'):null,guide=track('guide')
  if(!teacher){mode.options[0].hidden=true;mode.value='guide'}
+ const routine=assets.routineAudio?track('routineAudio'):null
+ const tracks=[teacher,routine,guide].filter(Boolean)
+ if(routine)mode.options[1].textContent='合成口令'
  const box=document.querySelector('#videoBox')
  const origin=document.createElement('button')
  if(box&&teacher){
@@ -34,7 +38,7 @@ export function soundtrack(assets,redraw){
  let priorSequence=false
  let choice=mode.value,current='',wasPlaying=false,previous=-1,index=-1,token=0,timer,blocked=false
  function pause(){
-   clearTimeout(timer);token++;teacher?.pause();guide.pause()
+   clearTimeout(timer);token++;for(const track of tracks)track.pause()
  }
  function start(audio){
    const serial=++token
@@ -59,18 +63,25 @@ export function soundtrack(assets,redraw){
  retry.onclick=()=>{blocked=false;wasPlaying=false;redraw()}
  mode.onchange=()=>{
    choice=mode.value
-   if(choice!=='off'&&Number(gain.value)===0){gain.value=85;guide.volume=.85;if(teacher)teacher.volume=.85}
+   if(choice!=='off'&&Number(gain.value)===0){gain.value=85;gain.oninput()}
    blocked=false;retry.hidden=true;redraw()
  }
- gain.oninput=()=>{guide.volume=Number(gain.value)/100;if(teacher)teacher.volume=guide.volume}
- return (t,playing,speed,compact=false,recall=false,sequence=null)=>{
-   if(!!sequence!==priorSequence){pause();wasPlaying=false;index=-1;priorSequence=!!sequence}
-   const forceGuide=!!sequence||compact||speed<.5||recall
+ gain.oninput=()=>{for(const track of tracks)track.volume=Number(gain.value)/100}
+ return (t,playing,speed,compact=false,recall=false,sequence=null,sourceRate=speed)=>{
+   if(!!sequence!==priorSequence){
+     pause();wasPlaying=false;index=-1;priorSequence=!!sequence
+     blocked=false;retry.hidden=true
+   }
+   const original=sequence?routine:teacher
+   // Earlier courses have no routine recording or variable-rate original.
+   const forceGuide=!original||(!routine&&(compact||speed<.5||recall))
    const active=forceGuide&&choice==='teacher'?'guide':choice
-   mode.options[0].disabled=!teacher||forceGuide
-   mode.value=active;mode.title=assets.continuous?'切换中文口令或静音':sequence?'整套演练只报各式名称':forceGuide?'紧凑、极慢或回忆模式使用短口令':teacher?'切换原声、口令或静音':'切换中文口令或静音'
+   if(routine)mode.options[0].textContent=sequence?'演练原声':'老师原声'
+   mode.options[0].disabled=forceGuide
+   mode.value=active
+   mode.title=original?'切换原声、口令或静音':'切换中文口令或静音'
    origin.disabled=forceGuide
-   origin.textContent=sequence?'招式口令':forceGuide?'短口令模式':active==='teacher'?'关闭原声':'开启原声'
+   origin.textContent=forceGuide?'短口令模式':active==='teacher'?'关闭原声':'开启原声'
    if(active!==current){pause();wasPlaying=false;current=active}
    if(!playing||active==='off'||blocked){
      if(wasPlaying)pause()
@@ -78,8 +89,11 @@ export function soundtrack(assets,redraw){
    }
    const reset=!wasPlaying||t<previous-.005
    if(active==='teacher'||assets.continuous){
-     const track=active==='teacher'?teacher:guide
-     if(track.playbackRate!==speed)track.playbackRate=speed
+     const track=active==='teacher'?original:guide
+     // The compact clock only accelerates pauses. Keep the source cursor on
+     // the same pose even when the requested rate exceeds the media limit.
+     const rate=Math.max(.25,Math.min(16,Math.round(sourceRate*100)/100))
+     if(Math.abs(track.playbackRate-rate)>.009)track.playbackRate=rate
      if(reset||(!track.seeking&&Math.abs(track.currentTime-t)>.22))track.currentTime=t
      if(track.paused)start(track)
    }else{

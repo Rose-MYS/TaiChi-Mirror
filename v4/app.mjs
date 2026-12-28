@@ -255,8 +255,8 @@ async function boot(){
   $('#play').disabled=blocked;$('#play').ariaLabel=p.playing?'暂停':'播放';$('#play').textContent=p.playing?'Ⅱ':'▶'
   for(const q of ['#trail','#raw','#feet'])$(q).disabled=rec||(routine&&q==='#raw')||(raw&&q!=='#raw')
   $('#total').textContent=stamp(p.clock(p.c.duration))
-  $('#help').textContent=routine?(attached?'邱慧芳演练 · 从参考片 0:18 起对照，动作细节可能有差异。':'整套演练 5:48 · 按招式报口令 · 可选择 6:07 的邱慧芳演练视频对照。'):p.compact?'紧凑节奏 · 按动作速度缩短停顿，时间显示为跟练时长。目录沿用原课时间。':attached&&!rec?'原片仅在本机播放 · 原片时间比原课多 12 秒':help
-  if(data.online&&routine)$('#help').textContent='整套演练 5:48 · 按招式报口令 · 左右以人物自身为准'
+  $('#help').textContent=routine?(attached?'邱慧芳演练 · 从参考片 0:18 起对照，动作细节可能有差异。':'整套演练 5:48 · 可选择 6:07 的邱慧芳演练视频对照。'):p.compact?'紧凑节奏 · 按动作速度缩短停顿，时间显示为跟练时长。目录沿用原课时间。':attached&&!rec?'原片仅在本机播放 · 原片时间比原课多 12 秒':help
+  if(data.online&&routine)$('#help').textContent='整套演练 5:48 · 左右以人物自身为准'
   $('#note').textContent=raw&&!rec?'自动估计 · 存在遮挡误差':course.sourceNote
   box.classList.toggle('hidden',!p.labels)
   model.options(feet&&!rec,trail&&!rec,raw&&!rec,com)
@@ -271,7 +271,7 @@ async function boot(){
  }
  function draw(){
   sync();syncVideo()
-  voice?.(p.t,p.playing&&!p.wait,p.speed,p.compact,p.mode==='recall',p.mode==='routine'?p.c:null)
+  voice?.(p.t,p.playing&&!p.wait,p.speed,p.compact,p.mode==='recall',p.mode==='routine'?p.c:null,p.videoRate)
   if(repetition)repetition()
   const mark=repetition?-1:p.steps[p.index].marks?.findLastIndex(([t])=>t<=p.t+.01)??-1
   if(mark!==lastMark){

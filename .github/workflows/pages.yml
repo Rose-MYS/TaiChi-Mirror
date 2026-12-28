@@ -28,7 +28,8 @@ jobs:
           mkdir downloads
           gh release download baduanjin-v1.0.0 --repo "$GITHUB_REPOSITORY" -p baduanjin-v1.mp4 --dir downloads
           gh release download baduanjin-v2.0.0 --repo "$GITHUB_REPOSITORY" -p baduanjin-3d-v2.zip --dir downloads
-          gh release download taichi-v4.1.0 --repo "$GITHUB_REPOSITORY" -p taichi-assets-v1.zip -p taichi24-v1.mp4 --dir downloads
+          gh release download taichi-v4.1.0 --repo "$GITHUB_REPOSITORY" -p taichi-assets-v1.zip --dir downloads
+          gh release download taichi-v4.2.0 --repo "$GITHUB_REPOSITORY" -p taichi-lesson-v2.m4a -p taichi-routine-v2.m4a -p taichi24-v2.mp4 --dir downloads
       - name: Check SHA-256 and build both courses
         run: node site/build.mjs downloads output
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
