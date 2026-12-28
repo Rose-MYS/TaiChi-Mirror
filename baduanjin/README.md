@@ -1,6 +1,6 @@
 # 站式八段锦 · 三维互动与双视角视频
 
-[三维练习](https://rose-mys.github.io/TaiChi-Mirror/baduanjin/)与[双视角视频](https://rose-mys.github.io/TaiChi-Mirror/baduanjin/video.html)共用同一段 638 秒的课程。直接构建网页和离线版可按[项目说明](../.github/README.md)下载四个发布资源。动作和课程时钟为本作编排。次数按[体育总局说明](https://www.sport.gov.cn/qgzx/n5407/c880826/content.html)，动作参考[逐式纠错](https://www.sport.gov.cn/qgzx/n5407/c843016/content.html)及[北京体育大学图文教材](https://www.bsu.edu.cn/docs/2020-03/340c93f032b34f69add36bb8b77f587d.pdf#page=125)。
+[三维练习](https://rose-mys.github.io/TaiChi-Mirror/baduanjin/)与[双视角视频](https://rose-mys.github.io/TaiChi-Mirror/baduanjin/video.html)共用同一段 638 秒的课程。直接构建网页和离线版可按[项目说明](../.github/README.md)下载六个发布资源。动作和课程时钟为本作编排。次数按[体育总局说明](https://www.sport.gov.cn/qgzx/n5407/c880826/content.html)，动作参考[逐式纠错](https://www.sport.gov.cn/qgzx/n5407/c843016/content.html)及[北京体育大学图文教材](https://www.bsu.edu.cn/docs/2020-03/340c93f032b34f69add36bb8b77f587d.pdf#page=125)。
 
 ## 从动作脚本重建视频
 
